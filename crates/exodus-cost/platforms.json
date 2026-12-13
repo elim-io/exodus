@@ -1,6 +1,6 @@
 {
-  "date": "2026-10-11",
-  "source": "The platforms' pricing pages, read 2026-10-11 for the smallest paid size of each part: heroku.com/pricing and devcenter.heroku.com (Basic dyno $7, Essential-0 Postgres $5, Mini Key-Value Store $3, Scheduler jobs on one-off Basic dynos); fly.io/docs/about/pricing (shared-cpu-1x with 512 MB $3.32 a month, volumes $0.15 a GB, egress $0.02 a GB in Europe and North America); docs.railway.com/pricing ($20 a vCPU and $10 a GB of RAM a month, volumes $0.15 a GB, egress $0.05 a GB; Railway bills use, so a service is taken as 0.1 vCPU on average and 0.5 GB of RAM); render.com (Starter instance $7, Postgres Basic-256mb $6 with 1 GB of storage at $0.30, Key Value Starter $10, disks $0.25 a GB; the pricing page renders in the browser, so these four are as Render published them in 2026 and were not re-read). The audit does not read a plan's size yet, so every part is priced at the smallest paid size; the bill answer replaces all of it.",
+  "date": "2026-12-13",
+  "source": "The platforms' pricing pages, read 2026-12-13 for the smallest paid size of each part: heroku.com/pricing and the Heroku Postgres add-on page (Basic dyno $7, Essential-0 Postgres $5; Mini Key-Value Store $3 and Scheduler jobs on one-off Basic dynos as read on 2026-10-11, not found on the pages on 2026-12-13); fly.io/docs/about/pricing (shared-cpu-1x with 512 MB $3.69 a month, Managed Postgres Developer plan $4 a month with its storage, volumes $0.15 a GB, egress $0.02 a GB in Europe and North America); docs.railway.com/pricing/plans ($20 a vCPU and $10 a GB of RAM a month, egress $0.05 a GB; volumes $0.15 a GB; Railway bills use, so a service is taken as 0.1 vCPU on average and 0.5 GB of RAM); render.com/pricing (Starter instance $7, Postgres Basic-256mb $6 with 1 GB of storage at $0.30, Key Value Starter $10, persistent disks $0.25 a GB). The audit does not read a plan's size yet, so every part is priced at the smallest paid size; the bill answer replaces all of it.",
   "platforms": {
     "Heroku": {
       "process": { "cents": 700, "size": "Basic dyno" },
@@ -21,10 +21,10 @@
       "sleep": "Render spins down only free instances; this app runs on a paid instance, which runs every hour."
     },
     "Fly.io": {
-      "process": { "cents": 332, "size": "shared-cpu-1x with 512 MB" },
+      "process": { "cents": 369, "size": "shared-cpu-1x with 512 MB" },
       "scheduled": { "cents": 0, "size": "a scheduled Machine, a few minutes a day" },
-      "db": { "cents": 332, "size": "a Postgres Machine, shared-cpu-1x with 512 MB" },
-      "cache": { "cents": 332, "size": "a Redis Machine, shared-cpu-1x with 512 MB" },
+      "db": { "cents": 400, "size": "Managed Postgres, Developer plan" },
+      "cache": { "cents": 369, "size": "a Redis Machine, shared-cpu-1x with 512 MB" },
       "diskGb": { "cents": 15, "size": "a volume" },
       "egressGb": { "cents": 2, "size": "Europe and North America" },
       "sleep": "Fly.io can stop idle machines (auto_stop_machines); fly.toml keeps them running, so they run every hour."

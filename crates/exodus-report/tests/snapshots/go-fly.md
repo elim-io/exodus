@@ -18,7 +18,7 @@ Today, as the audit read it:
 
 **You can move go-fly to Cloud Run after 2 changes.** The SQLite file and the timers need a change each before Cloud Run; the rest moves as it is.
 
-Today $3.57 a month on Fly.io (estimated from its list prices), $0.60 on Cloud Run: saves $2.97 a month, $35.64 a year.
+Today $3.94 a month on Fly.io (estimated from its list prices), $0.60 on Cloud Run: saves $3.34 a month, $40.08 a year.
 
 The 2 changes before the move:
 
@@ -58,13 +58,13 @@ Prices: Google list prices, europe-west1, read Oct 9, 2026.
 
 | Part | Now | On Google Cloud | Today | Cloud Run |
 |---|---|---|---:|---:|
-| app | net/http web process, always on | Cloud Run service, request-based, scales to zero | $3.32 | $0.00 |
+| app | net/http web process, always on | Cloud Run service, request-based, scales to zero | $3.69 | $0.00 |
 | app timers | 1 schedule inside the app process | Cloud Scheduler, 1 job, calling the service | $0.00 | $0.00 |
 | cards_data | SQLite file on a volume | Firestore, Standard edition, billed per read, write and GiB stored | $0.15 | $0.00 |
 | builds | Fly.io builds the image | Artifact Registry, the last 3 images | $0.00 | $0.00 |
 | variables | 1 variable, 0 of them secrets | No secrets; the variables stay plain | $0.00 | $0.00 |
 | egress | Traffic out | Traffic out | $0.10 | $0.60 |
-| **Total a month** | | | **$3.57** | **$0.60** |
+| **Total a month** | | | **$3.94** | **$0.60** |
 
 Today: Fly.io's list prices for its smallest paid sizes; the bill answer replaces them.
 

@@ -355,7 +355,7 @@
   "todayBasis": "list",
   "growth": 0.0,
   "cost": {
-    "today": 357,
+    "today": 394,
     "cloudRun": 60,
     "lines": [
       {
@@ -365,7 +365,7 @@
           "name": "app",
           "now": "net/http web process, always on",
           "after": "Cloud Run service, request-based, scales to zero",
-          "today": 332,
+          "today": 369,
           "product": "cloud-run",
           "uses": [
             {
