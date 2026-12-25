@@ -589,6 +589,10 @@ fn only_users_open_connections_price_the_service_as_one_instance_always_on() {
     // 30 days of 1 vCPU less the free 240,000 vCPU-s at $0.000018, and 0.5 GiB less 450,000 GiB-s at $0.000002
     assert_eq!(w.cents, 4234 + 169);
     assert!(r.day.always_on);
+    // that instance serves the worker's jobs too: they are not billed a second time by the request
+    let worker = r.cost.lines.iter().find(|l| l.part.kind == "worker").unwrap();
+    let skus: Vec<&str> = worker.uses.iter().map(|u| u.sku.as_str()).collect();
+    assert_eq!(skus, ["tasks"]);
     // the answer decides over the file name, both ways
     request_based(&build(&chat, &answer("admin"), None, None));
     let r = build(&admin, &answer("public"), None, None);

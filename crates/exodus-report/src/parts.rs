@@ -473,6 +473,13 @@ pub fn parts(f: &Findings, traffic: &str, fs: &Firestore, open: Option<&str>) ->
         None,
         vec![use_("egress", 1.0, Some("egress"), "the egress assumption")],
     ));
+    // an instance on all month is paid by the hour, with no request fee: the jobs and passes it serves cost nothing more
+    if out.iter().any(|p| p.uses.iter().any(|u| u.sku == "run-cpu-always")) {
+        for p in &mut out {
+            p.uses
+                .retain(|u| !matches!(u.sku.as_str(), "run-cpu" | "run-mem" | "run-req"));
+        }
+    }
     out
 }
 
