@@ -195,11 +195,23 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
         );
     } else {
         let diff = r.cost.today.map(|t| r.cost.cloud_run - t);
+        // a cache or a database that stays is in Today and in no Cloud Run line: the difference is no saving on it
+        let kept: Vec<&str> = r
+            .cost
+            .lines
+            .iter()
+            .filter(|l| l.part.kind != "bill" && l.uses.is_empty() && l.part.removed.is_none())
+            .map(|l| l.part.name.as_str())
+            .collect();
+        let kept = if kept.is_empty() {
+            String::new()
+        } else {
+            format!(" Not in the Cloud Run figure: {}.", kept.join(", "))
+        };
         let line = match (r.cost.today, diff) {
             (Some(t), Some(d)) => format!(
-                "Today {} a month on {}{}, {} on Cloud Run: {}.",
+                "Today {} a month on {from}{}, {} on Cloud Run: {}.{kept}",
                 usd(t),
-                p.from,
                 match r.today_basis.as_str() {
                     "bill" => " (from your bill)",
                     _ => " (estimated from its list prices)",

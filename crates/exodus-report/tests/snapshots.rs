@@ -685,6 +685,7 @@ fn a_mongodb_app_is_not_sent_to_cloud_sql() {
     assert!(line.part.after.starts_with("MongoDB stays with its host"), "{}", line.part.after);
     let md = exodus_report::markdown(&r, exodus_report::SITE, exodus_report::APP);
     assert!(!md.contains("pg_dump into Cloud SQL"), "{md}");
+    assert!(md.contains(&format!("Not in the Cloud Run figure: {}.", line.part.name)), "{md}");
 }
 
 /// Render's free web service costs nothing today, so the move is no saving on it.
