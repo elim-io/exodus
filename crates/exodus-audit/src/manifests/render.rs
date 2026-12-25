@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use exodus_schema::{Data, Schedule, Sleep};
 
-use super::{platform, process};
+use super::{platform, process, scheduler};
 use crate::{Facts, at, yaml};
 
 pub fn read(f: &mut Facts, file: &str, text: &str) {
@@ -51,6 +51,7 @@ pub fn read(f: &mut Facts, file: &str, text: &str) {
             .map(|n| n.value.clone())
             .or_else(|| f.docker_cmd.clone())
             .unwrap_or_default();
+        let kind = if kind == "worker" && scheduler(&command) { "cron" } else { kind };
         let mut p = process(kind, kind, name, &command, at(file, start.map_or(svc.line, |n| n.line)));
         if let Some(s) = svc.get("schedule") {
             p.schedules = Some(vec![Schedule {
@@ -58,6 +59,7 @@ pub fn read(f: &mut Facts, file: &str, text: &str) {
                 from: at(file, s.line),
             }]);
         }
+        p.always_on |= ty == "worker"; // a clock run as a worker keeps its own timers and runs all the time
         f.processes.push(p);
         if let Some(pre) = svc.get("preDeployCommand") {
             let release = format!("{name} pre-deploy");

@@ -5,7 +5,7 @@ use std::collections::BTreeMap;
 
 use exodus_schema::Data;
 
-use super::{docker, process, shapes};
+use super::{docker, process, scheduler, shapes};
 use crate::{Facts, at, yaml};
 
 pub fn is_compose(name: &str) -> bool {
@@ -119,14 +119,18 @@ pub fn read(f: &mut Facts, file: &str, text: &str, files: &BTreeMap<String, Stri
                 "release"
             } else if svc.get("ports").or(svc.get("expose")).is_some() {
                 "web"
+            } else if scheduler(&command) {
+                "cron"
             } else {
                 "worker"
             };
             let from = at(file, svc.line);
-            f.processes.push(match d.as_ref().and_then(|d| d.server()) {
+            let mut p = match d.as_ref().and_then(|d| d.server()) {
                 Some(server) if kind == "web" => shapes::static_site(&svc.key, &command, server, from),
                 _ => process(&svc.key, kind, &svc.key, &command, from),
-            });
+            };
+            p.always_on |= kind == "cron"; // a clock service keeps its own timers and runs all the time
+            f.processes.push(p);
         }
     }
 }

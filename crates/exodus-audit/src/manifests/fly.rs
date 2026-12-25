@@ -3,7 +3,7 @@
 
 use exodus_schema::{Data, Sleep};
 
-use super::{line_where, platform, process};
+use super::{line_where, platform, process, scheduler};
 use crate::{Facts, at};
 
 const FILE: &str = "fly.toml";
@@ -69,24 +69,34 @@ pub fn read(f: &mut Facts, text: &str) {
         super::health(f, path);
     }
 
-    let web_groups: Vec<String> = http
-        .and_then(|h| h.get("processes"))
-        .and_then(|p| p.as_array())
-        .map(|a| a.iter().filter_map(|v| v.as_str().map(String::from)).collect())
-        .unwrap_or_else(|| vec!["app".into()]);
+    // the groups Fly sends requests to: `processes` of `[http_service]` and of each `[[services]]`, else the default
+    let mut web_groups: Vec<String> = http
+        .into_iter()
+        .chain(t.get("services").and_then(|s| s.as_array()).into_iter().flatten())
+        .filter_map(|s| s.get("processes").and_then(|p| p.as_array()))
+        .flatten()
+        .filter_map(|v| v.as_str().map(String::from))
+        .collect();
+    if web_groups.is_empty() {
+        web_groups.push("app".into());
+    }
     let served = http.is_some() || t.contains_key("services");
     let serve_line = header("http_service", 0).or_else(|| header("services", 0)).unwrap_or(1);
     match t.get("processes").and_then(|p| p.as_table()) {
         Some(groups) => {
             for (name, cmd) in groups {
+                let cmd = cmd.as_str().unwrap_or("");
                 let kind = if served && web_groups.contains(name) {
                     "web"
+                } else if scheduler(cmd) {
+                    "cron"
                 } else {
                     "worker"
                 };
                 let line = key_line("processes", name).unwrap_or(serve_line);
-                f.processes
-                    .push(process(kind, kind, name, cmd.as_str().unwrap_or(""), at(FILE, line)));
+                let mut p = process(kind, kind, name, cmd, at(FILE, line));
+                p.always_on = true; // a clock group keeps its own timers and runs all the time
+                f.processes.push(p);
             }
         }
         None => {
@@ -133,6 +143,19 @@ mod tests {
         let mut f = Facts::default();
         read(&mut f, &format!("app = \"x\"\n[http_service]\n{http}"));
         f.platforms.pop().and_then(|(_, p)| p.sleep)
+    }
+
+    #[test]
+    fn a_group_behind_services_is_the_web_process_and_a_beat_is_a_clock() {
+        let mut f = Facts::default();
+        read(
+            &mut f,
+            "app = \"x\"\n[processes]\nserver = \"node server.js\"\njobs = \"node jobs.js\"\nbeat = \"celery -A app beat\"\n\
+             [[services]]\ninternal_port = 8080\nprocesses = [\"server\"]\n",
+        );
+        let kind = |name: &str| f.processes.iter().find(|p| p.name == name).map(|p| p.kind.as_str());
+        assert_eq!((kind("server"), kind("jobs"), kind("beat")), (Some("web"), Some("worker"), Some("cron")));
+        assert!(f.processes.iter().all(|p| p.always_on));
     }
 
     #[test]
