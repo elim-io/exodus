@@ -60,7 +60,11 @@ static ENV: LazyLock<Regex> = LazyLock::new(|| {
 });
 
 /// Days and months may be names (`MON-FRI`), the day a `?` (Spring).
-const CRON: &str = r"((?:[0-9*/,\-]+\s+){2,3}(?:[0-9A-Za-z*/,\-?]+\s+){2}[0-9A-Za-z*/,\-?]+)";
+const CRON: &str = concat!(
+    r"((?:[0-9*/,\-]+\s+){2,3}[0-9*/,\-?L]+\s+",
+    r"(?:[0-9*/,\-]|JAN|FEB|MAR|APR|MAY|JUN|JUL|AUG|SEP|OCT|NOV|DEC|jan|feb|mar|apr|may|jun|jul|aug|sep|oct|nov|dec)+\s+",
+    r"(?:[0-9*/,\-?]|MON|TUE|WED|THU|FRI|SAT|SUN|mon|tue|wed|thu|fri|sat|sun)+)"
+);
 
 /// Timers written as a cron line: node-cron and node-schedule, `cron`'s CronJob, robfig/cron, Laravel, Spring,
 /// sidekiq-cron and Oban's crontab.
@@ -398,6 +402,7 @@ mod tests {
             Some("0 0 3 * * ?")
         );
         assert_eq!(schedule("lessons.schedule('1 to 2 of all days', room)"), None);
+        assert_eq!(schedule("{\"2 3 days and nights\", x}"), None);
         assert_eq!(
             schedule("cron.schedule('0 * * * *', cleanup);").as_deref(),
             Some("0 * * * *")

@@ -128,7 +128,8 @@ pub fn runs_a_month(cron: &str) -> Option<f64> {
     let dow = numbers(&dow.to_ascii_uppercase().replace("-SUN", "-7"), &DAYS, 0).replace('?', "*");
     let dow_max = if dow.contains('7') { 7 } else { 6 };
     let month = numbers(month, &MONTHS, 1);
-    let dom = dom.replace('?', "*");
+    // `L`, the month's last day, is one day as any other
+    let dom = dom.replace('?', "*").replace('L', "28");
     // the values a field names, a range over the end (`FRI-MON`, `22-6`) going round
     let values = |field: &str, lo: u32, hi: u32| -> Option<BTreeSet<u32>> {
         let mut set = BTreeSet::new();
@@ -825,6 +826,7 @@ mod tests {
         assert_eq!(runs_a_month("0 3 * * FRI-MON"), Some(17.0));
         assert_eq!(runs_a_month("0 22-6 * * *"), Some(270.0));
         assert_eq!(runs_a_month("0 3 * * 0,7"), Some(4.0));
+        assert_eq!(runs_a_month("0 0 0 L * ?"), Some(1.0));
         assert_eq!(runs_a_month("0 * * *"), None);
     }
 
