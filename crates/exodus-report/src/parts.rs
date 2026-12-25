@@ -736,7 +736,7 @@ pub fn price_today(parts: &mut [Part], f: &Findings, today: &Today, egress_gb: f
                 "db" => cents(l.db.cents),
                 "cache" => cents(l.cache.cents),
                 "files" => cents(l.disk_gb.cents * p.size_mb.map_or(1.0, |mb| mb as f64 / 1000.0)),
-                "traffic" => cents(l.egress_gb.cents * egress_gb),
+                "traffic" => cents(l.egress_gb.cents * (egress_gb - l.egress_gb.included.unwrap_or(0.0)).max(0.0)),
                 _ => 0,
             }),
         };

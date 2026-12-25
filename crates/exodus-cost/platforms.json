@@ -17,7 +17,7 @@
       "db": { "cents": 630, "size": "Postgres Basic-256mb with 1 GB" },
       "cache": { "cents": 1000, "size": "Key Value Starter" },
       "diskGb": { "cents": 25, "size": "a persistent disk" },
-      "egressGb": { "cents": 0, "size": "included in the workspace plan" },
+      "egressGb": { "cents": 15, "size": "the Hobby workspace, 5 GB included", "included": 5 },
       "sleep": "Render spins down only free instances; this app runs on a paid instance, which runs every hour."
     },
     "Fly.io": {

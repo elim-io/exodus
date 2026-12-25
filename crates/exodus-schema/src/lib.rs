@@ -388,6 +388,9 @@ pub struct Listed {
     pub cents: f64,
     /// The plan or size priced ("Basic dyno").
     pub size: String,
+    /// How much of it the plan includes before `cents` apply (GB sent out a month).
+    #[serde(default, skip_serializing_if = "Option::is_none")]
+    pub included: Option<f64>,
 }
 
 /// `.exodus/report.json` (`ReportDoc`, architecture.md §6.3), built by exodus-report from findings, answers and the

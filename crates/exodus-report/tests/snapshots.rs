@@ -716,3 +716,19 @@ fn a_free_render_service_costs_nothing_today() {
     });
     assert_eq!(today(&f), Some(0));
 }
+
+/// Render's Hobby workspace includes 5 GB sent out a month, then bills $0.15 a GB.
+#[test]
+fn render_bills_the_traffic_past_what_its_plan_includes() {
+    let f = audit("django-render");
+    let today = |gb: u32| {
+        let a: Answers = serde_json::from_value(serde_json::json!({
+            "exodus": "answers/1",
+            "answers": [{ "id": "egress", "q": "?", "answer": "a", "value": gb, "at": AT }]
+        }))
+        .unwrap();
+        let r = build(&f, &a, None, None);
+        r.cost.lines.iter().find(|l| l.part.kind == "traffic").unwrap().part.today
+    };
+    assert_eq!((today(5), today(100)), (Some(0), Some(1425)));
+}
