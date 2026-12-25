@@ -709,6 +709,8 @@ fn audit_answer_send_and_pull_go_through_the_platform_with_a_key() {
     let put: serde_json::Value = serde_json::from_str(&put.body).unwrap();
     assert_eq!(put[0]["id"], qid.as_str());
     assert_eq!(put[0]["found"], "the logs");
+    // when it was given, so an older answers.json on another machine does not undo it
+    assert!(put[0]["at"].as_str().is_some_and(|a| a.ends_with('Z')), "{put}");
     assert!(put[0]["affects"].as_str().is_some_and(|a| !a.is_empty()));
 
     // SPEC exodus-fix F9: the agent's description goes into findings.json from stdin (or a file), a new audit keeps it,

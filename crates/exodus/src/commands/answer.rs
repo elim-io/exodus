@@ -63,6 +63,7 @@ fn share(link: &crate::platform::Link, dir: &Path, id: &str) -> Result<(), Strin
         .map_or("", |q| q.affects.as_str());
     let body = serde_json::json!([{
         "id": a.id, "q": a.q, "answer": a.answer, "found": a.found, "value": a.value, "affects": affects,
+        "at": a.at,
     }]);
     link.put("cli/answers", &body).map(|_| ()).map_err(|f| f.message())
 }
