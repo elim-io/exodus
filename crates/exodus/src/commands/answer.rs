@@ -219,7 +219,9 @@ fn value(kind: &str, v: &str, findings: Option<&Findings>) -> Result<Value, Stri
             };
             let (total, named) = (sum(|k| k == "total"), sum(|k| k != "total"));
             if map.contains_key("total") && named > total {
-                return Err(format!("the parts are {named} cents, more than the total of {total}"));
+                return Err(format!(
+                    "the parts are {named} cents, more than the total of {total}; give what each part cost after the credits"
+                ));
             }
             Ok(Value::Object(map))
         }

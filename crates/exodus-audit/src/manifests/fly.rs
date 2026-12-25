@@ -69,8 +69,15 @@ pub fn read(f: &mut Facts, text: &str) {
         super::health(f, path);
     }
 
-    // the groups Fly sends requests to: `processes` of `[http_service]` and of each `[[services]]`, else the default
-    let mut web_groups: Vec<String> = http
+    // the groups Fly sends requests to: `processes` of `[http_service]` and of each `[[services]]`; an entry that names
+    // none serves the default group, `app` or else the first by name
+    let default_group = t
+        .get("processes")
+        .and_then(|p| p.as_table())
+        .filter(|g| !g.contains_key("app"))
+        .and_then(|g| g.keys().min().cloned())
+        .unwrap_or_else(|| "app".into());
+    let web_groups: Vec<String> = http
         .into_iter()
         .chain(
             t.get("services")
@@ -79,13 +86,11 @@ pub fn read(f: &mut Facts, text: &str) {
                 .flatten()
                 .filter_map(|s| s.as_table()),
         )
-        .filter_map(|s| s.get("processes").and_then(|p| p.as_array()))
-        .flatten()
-        .filter_map(|v| v.as_str().map(String::from))
+        .flat_map(|s| match s.get("processes").and_then(|p| p.as_array()) {
+            Some(names) if !names.is_empty() => names.iter().filter_map(|v| v.as_str().map(String::from)).collect(),
+            _ => vec![default_group.clone()],
+        })
         .collect();
-    if web_groups.is_empty() {
-        web_groups.push("app".into());
-    }
     let served = http.is_some() || t.contains_key("services");
     let serve_line = header("http_service", 0).or_else(|| header("services", 0)).unwrap_or(1);
     match t.get("processes").and_then(|p| p.as_table()) {
@@ -165,6 +170,20 @@ mod tests {
             (Some("web"), Some("worker"), Some("cron"))
         );
         assert!(f.processes.iter().all(|p| p.always_on));
+    }
+
+    #[test]
+    fn a_service_that_names_no_group_serves_the_default_one() {
+        let mut f = Facts::default();
+        read(
+            &mut f,
+            "app = \"x\"\n[processes]\napp = \"node server.js\"\nadmin = \"node admin.js\"\njobs = \"node jobs.js\"\n\
+             [http_service]\ninternal_port = 8080\n[[services]]\ninternal_port = 9090\nprocesses = [\"admin\"]\n",
+        );
+        let kinds: Vec<_> = f.processes.iter().map(|p| (p.name.as_str(), p.kind.as_str())).collect();
+        for want in [("app", "web"), ("admin", "web"), ("jobs", "worker")] {
+            assert!(kinds.contains(&want), "{kinds:?}");
+        }
     }
 
     #[test]

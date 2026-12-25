@@ -224,7 +224,7 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
                 }
             ),
             _ => format!(
-                "{} a month on Cloud Run. Today's cost on {from} is not known until your bill is read.",
+                "{} a month on Cloud Run. Today's cost on {from} is not known until your bill is read.{kept}",
                 usd(r.cost.cloud_run),
             ),
         };

@@ -118,7 +118,9 @@ fn process(id: &str, kind: &str, name: &str, command: &str, from: String) -> Pro
 /// A command that only fires jobs on a schedule, whatever its process is called (`worker-beat: celery -A app beat`).
 fn scheduler(command: &str) -> bool {
     let words: Vec<&str> = command.split_whitespace().collect();
-    let celery_beat = words.iter().any(|w| w.ends_with("celery")) && words.contains(&"beat");
+    // a line that starts a worker beside the beat still has a queue to work through
+    let celery_beat =
+        words.iter().any(|w| w.ends_with("celery")) && words.contains(&"beat") && !words.contains(&"worker");
     celery_beat
         || words
             .iter()

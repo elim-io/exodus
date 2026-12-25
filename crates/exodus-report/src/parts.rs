@@ -703,14 +703,19 @@ pub fn price_today(parts: &mut [Part], f: &Findings, today: &Today, egress_gb: f
     // Render's free plan is $0 a month. The findings keep one plan, the first web service's, so it is trusted only
     // where there is one web service.
     // shortcut: a plan per process in the findings would price every service by its own
-    let free_web = f.platform.name == "Render"
-        && f.platform.sleep.as_ref().is_some_and(|s| s.on)
-        && f.processes.iter().filter(|p| p.kind == "web").count() == 1;
+    let mut webs = f.processes.iter().filter(|p| p.kind == "web");
+    let free_web = match (webs.next(), webs.next()) {
+        (Some(one), None) if f.platform.name == "Render" && f.platform.sleep.as_ref().is_some_and(|s| s.on) => {
+            Some(one.id.as_str())
+        }
+        _ => None,
+    };
     for p in parts.iter_mut() {
         p.today = match today {
             Today::Unknown | Today::Bill(_) => None,
             Today::List(l) => Some(match p.kind.as_str() {
-                "web" if free_web => 0,
+                // by the process, not the part's kind: a chat bot's web process is a worker part
+                "web" | "worker" if free_web == Some(p.id.as_str()) => 0,
                 "web" | "worker" => cents(l.process.cents),
                 "cron" => {
                     let own = f.processes.iter().find(|x| x.id == p.id);
