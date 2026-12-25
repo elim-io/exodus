@@ -59,7 +59,8 @@ static ENV: LazyLock<Regex> = LazyLock::new(|| {
     .join("|"))
 });
 
-const CRON: &str = r"((?:[0-9*/,\-]+\s+){4,5}[0-9*/,\-]+)";
+/// Days and months may be names (`MON-FRI`), the day a `?` (Spring).
+const CRON: &str = r"((?:[0-9*/,\-]+\s+){2,3}(?:[0-9A-Za-z*/,\-?]+\s+){2}[0-9A-Za-z*/,\-?]+)";
 
 /// Timers written as a cron line: node-cron and node-schedule, `cron`'s CronJob, robfig/cron, Laravel, Spring,
 /// sidekiq-cron and Oban's crontab.
@@ -388,6 +389,15 @@ mod tests {
 
     #[test]
     fn patterns_compile_and_read() {
+        assert_eq!(
+            schedule("cron.schedule('0 9 * * MON-FRI', mail)").as_deref(),
+            Some("0 9 * * MON-FRI")
+        );
+        assert_eq!(
+            schedule("@Scheduled(cron = \"0 0 3 * * ?\")").as_deref(),
+            Some("0 0 3 * * ?")
+        );
+        assert_eq!(schedule("lessons.schedule('1 to 2 of all days', room)"), None);
         assert_eq!(
             schedule("cron.schedule('0 * * * *', cleanup);").as_deref(),
             Some("0 * * * *")

@@ -2,7 +2,7 @@
 //! use there in a month (the profiles), plus what it costs today from the bill or the platform's list prices.
 // Note: one branch per kind of part, as the cabinet draws them; the profiles are data, the rest is one table each
 
-use std::collections::BTreeMap;
+use std::collections::{BTreeMap, BTreeSet};
 
 use exodus_schema::{Findings, Firestore, Part, PlatformList, Use};
 
@@ -129,14 +129,15 @@ pub fn runs_a_month(cron: &str) -> Option<f64> {
     let dow_max = if dow.contains('7') { 7 } else { 6 };
     let month = numbers(month, &MONTHS, 1);
     let dom = dom.replace('?', "*");
-    let count = |field: &str, lo: u32, hi: u32| -> Option<f64> {
-        let mut n = 0;
+    // the values a field names, a range over the end (`FRI-MON`, `22-6`) going round
+    let values = |field: &str, lo: u32, hi: u32| -> Option<BTreeSet<u32>> {
+        let mut set = BTreeSet::new();
         for item in field.split(',') {
             let (range, step) = match item.split_once('/') {
-                Some((r, s)) => (r, s.parse::<u32>().ok().filter(|s| *s > 0)?),
+                Some((r, s)) => (r, s.parse::<usize>().ok().filter(|s| *s > 0)?),
                 None => (item, 1),
             };
-            let (a, b) = match range {
+            let (a, b): (u32, u32) = match range {
                 "*" => (lo, hi),
                 r => match r.split_once('-') {
                     Some((a, b)) => (a.parse().ok()?, b.parse().ok()?),
@@ -147,15 +148,25 @@ pub fn runs_a_month(cron: &str) -> Option<f64> {
                     }
                 },
             };
-            n += (a..=b.min(hi)).step_by(step as usize).count();
+            if a <= b {
+                set.extend((a..=b.min(hi)).step_by(step));
+            } else {
+                set.extend((a..=hi).chain(lo..=b).step_by(step));
+            }
         }
-        Some(n as f64)
+        Some(set)
+    };
+    let count = |field: &str, lo: u32, hi: u32| values(field, lo, hi).map(|v| v.len() as f64);
+    // Sunday is 0 and 7
+    let weekdays = |field: &str| {
+        let days: BTreeSet<u32> = values(field, 0, dow_max)?.iter().map(|d| d % 7).collect();
+        Some(days.len() as f64)
     };
     let days = match (dom.as_str(), dow.as_str()) {
         ("*", "*") => 30.0,
-        ("*", d) => count(d, 0, dow_max)?.min(7.0) * 30.0 / 7.0,
+        ("*", d) => weekdays(d)? * 30.0 / 7.0,
         (d, "*") => count(d, 1, 31)?,
-        (d, w) => (count(d, 1, 31)? + count(w, 0, dow_max)? * 30.0 / 7.0).min(30.0),
+        (d, w) => (count(d, 1, 31)? + weekdays(w)? * 30.0 / 7.0).min(30.0),
     };
     let months = if month == "*" {
         1.0
@@ -810,6 +821,10 @@ mod tests {
         assert_eq!(runs_a_month("0 3 * * 7"), Some(4.0));
         assert_eq!(runs_a_month("0 0 1 JAN,JUL *"), Some(0.0));
         assert_eq!(runs_a_month("0 3 * * someday"), None);
+        // ranges over the end, Sunday named twice
+        assert_eq!(runs_a_month("0 3 * * FRI-MON"), Some(17.0));
+        assert_eq!(runs_a_month("0 22-6 * * *"), Some(270.0));
+        assert_eq!(runs_a_month("0 3 * * 0,7"), Some(4.0));
         assert_eq!(runs_a_month("0 * * *"), None);
     }
 
