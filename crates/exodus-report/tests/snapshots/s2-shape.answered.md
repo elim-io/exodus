@@ -1,6 +1,6 @@
 # s2-shape: report 1
 
-From Railway to Google Cloud Run. Report 1 of 1, Oct 11, 2026. Made by exodus 0.1.0 with Claude Code from 23 findings; no code was uploaded.
+From Railway to Google Cloud Run. Report 1 of 1, Oct 11, 2026. Made by exodus 0.1.0 with Claude Code from 23 findings with at most one line of code in each; no files were uploaded.
 
 Built on this machine by `exodus report`; it has no share link.
 
@@ -187,4 +187,4 @@ Google's price lists, read Dec 25, 2026:
 - Artifact Registry pricing: https://cloud.google.com/artifact-registry/pricing
 - Network egress pricing: https://cloud.google.com/vpc/network-pricing
 
-How this report was made: exodus 0.1.0 and Claude Code read 19 files of s2-shape on your machine and found 23 findings (4.5 KB); no code left it. The cost is computed by plain code from the price lists above; no model on our side wrote any of this report.
+How this report was made: exodus 0.1.0 and Claude Code read 19 files of s2-shape on your machine and found 23 findings (4.5 KB) with at most one line of code in each; no files left it. The cost is computed by plain code from the price lists above; no model on our side wrote any of this report.

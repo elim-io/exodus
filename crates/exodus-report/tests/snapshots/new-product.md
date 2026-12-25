@@ -1,6 +1,6 @@
 # class-booking: plan 1
 
-A new product on Google Cloud Run. Plan 1 of 1, Oct 11, 2026. Made by exodus 0.1.0 with Codex from 14 findings; no code was uploaded.
+A new product on Google Cloud Run. Plan 1 of 1, Oct 11, 2026. Made by exodus 0.1.0 with Codex from 14 findings with at most one line of code in each; no files were uploaded.
 
 Built on this machine by `exodus report`; it has no share link.
 

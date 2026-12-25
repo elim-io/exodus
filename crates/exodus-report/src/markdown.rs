@@ -144,7 +144,7 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
     push(
         &mut o,
         format!(
-            "{}. {} {} of {}, {}. Made by exodus {}{with} from {} findings; no code was uploaded.",
+            "{}. {} {} of {}, {}. Made by exodus {}{with} from {} findings with at most one line of code in each; no files were uploaded.",
             if new {
                 "A new product on Google Cloud Run".to_string()
             } else {
@@ -837,7 +837,7 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
             )
         } else {
             format!(
-                "How this report was made: exodus {}{agent} read {} files of {} on your machine and found {} findings ({} KB); no code left it. The cost is computed by plain code from the price lists above; no model on our side wrote any of this report.",
+                "How this report was made: exodus {}{agent} read {} files of {} on your machine and found {} findings ({} KB) with at most one line of code in each; no files left it. The cost is computed by plain code from the price lists above; no model on our side wrote any of this report.",
                 p.cli,
                 num(r.audit.files as f64),
                 p.name,
