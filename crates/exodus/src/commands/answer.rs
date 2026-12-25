@@ -210,6 +210,14 @@ fn value(kind: &str, v: &str, findings: Option<&Findings>) -> Result<Value, Stri
                     return Err(format!("the bill of `{k}` is whole cents of 0 or more, not {c}"));
                 }
             }
+            // the parts of one bill are not more than the bill
+            let sum = |keep: fn(&str) -> bool| -> u64 {
+                map.iter().filter(|(k, _)| keep(k)).filter_map(|(_, c)| c.as_u64()).sum()
+            };
+            let (total, named) = (sum(|k| k == "total"), sum(|k| k != "total"));
+            if map.contains_key("total") && named > total {
+                return Err(format!("the parts are {named} cents, more than the total of {total}"));
+            }
             Ok(Value::Object(map))
         }
         "platform" => {
@@ -257,5 +265,12 @@ mod tests {
         assert_eq!(value("platform", "railway", None).unwrap(), "Railway");
         assert_eq!(value("platform", "a VPS at home", None).unwrap(), "a VPS at home");
         assert!(value("platform", "", None).is_err());
+    }
+
+    #[test]
+    fn a_bill_whose_parts_are_more_than_its_total_is_refused() {
+        assert!(value("bill", r#"{"other":2000,"egress":1000,"total":2500}"#, None).is_err());
+        assert!(value("bill", r#"{"other":2000,"egress":500,"total":2500}"#, None).is_ok());
+        assert!(value("bill", r#"{"other":2000}"#, None).is_ok());
     }
 }
