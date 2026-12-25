@@ -98,12 +98,37 @@ pub fn num(x: f64) -> String {
     format!("{}{grouped}{frac}", if r < 0.0 { "-" } else { "" })
 }
 
-/// How often a five-field cron line runs in a 30-day month; `None` when it cannot be read.
+/// How often a cron line runs in a 30-day month; `None` when it cannot be read. Five fields, or six with the seconds
+/// first (node-cron); days and months by number or name, Sunday as 0 or 7; `@daily` and its kind.
 pub fn runs_a_month(cron: &str) -> Option<f64> {
-    let f: Vec<&str> = cron.split_whitespace().collect();
-    let [min, hour, dom, month, dow] = f.as_slice() else {
-        return None;
+    const DAYS: [&str; 7] = ["SUN", "MON", "TUE", "WED", "THU", "FRI", "SAT"];
+    const MONTHS: [&str; 12] = [
+        "JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC",
+    ];
+    let cron = match cron.trim() {
+        "@hourly" => "0 * * * *",
+        "@daily" | "@midnight" => "0 0 * * *",
+        "@weekly" => "0 0 * * 0",
+        "@monthly" => "0 0 1 * *",
+        "@yearly" | "@annually" => "0 0 1 1 *",
+        line => line,
     };
+    let f: Vec<&str> = cron.split_whitespace().collect();
+    let (sec, min, hour, dom, month, dow) = match f.as_slice() {
+        [min, hour, dom, month, dow] => ("0", min, hour, dom, month, dow),
+        [sec, min, hour, dom, month, dow] => (*sec, min, hour, dom, month, dow),
+        _ => return None,
+    };
+    let numbers = |field: &str, names: &[&str], first: usize| {
+        names.iter().enumerate().fold(field.to_ascii_uppercase(), |s, (i, n)| {
+            s.replace(n, &(i + first).to_string())
+        })
+    };
+    // a range that ends on Sunday ends on 7
+    let dow = numbers(&dow.to_ascii_uppercase().replace("-SUN", "-7"), &DAYS, 0).replace('?', "*");
+    let dow_max = if dow.contains('7') { 7 } else { 6 };
+    let month = numbers(month, &MONTHS, 1);
+    let dom = dom.replace('?', "*");
     let count = |field: &str, lo: u32, hi: u32| -> Option<f64> {
         let mut n = 0;
         for item in field.split(',') {
@@ -126,18 +151,18 @@ pub fn runs_a_month(cron: &str) -> Option<f64> {
         }
         Some(n as f64)
     };
-    let days = match (*dom, *dow) {
+    let days = match (dom.as_str(), dow.as_str()) {
         ("*", "*") => 30.0,
-        ("*", d) => count(d, 0, 6)?.min(7.0) * 30.0 / 7.0,
+        ("*", d) => count(d, 0, dow_max)?.min(7.0) * 30.0 / 7.0,
         (d, "*") => count(d, 1, 31)?,
-        (d, w) => (count(d, 1, 31)? + count(w, 0, 6)? * 30.0 / 7.0).min(30.0),
+        (d, w) => (count(d, 1, 31)? + count(w, 0, dow_max)? * 30.0 / 7.0).min(30.0),
     };
-    let months = if *month == "*" {
+    let months = if month == "*" {
         1.0
     } else {
-        count(month, 1, 12)? / 12.0
+        count(&month, 1, 12)? / 12.0
     };
-    Some((count(min, 0, 59)? * count(hour, 0, 23)? * days * months).round())
+    Some((count(sec, 0, 59)? * count(min, 0, 59)? * count(hour, 0, 23)? * days * months).round())
 }
 
 /// The parts of the app in the cabinet's order: processes, scheduled work, data, then builds, variables and traffic.
@@ -769,7 +794,15 @@ mod tests {
         assert_eq!(runs_a_month("*/15 9-17 * * 1-5"), Some(771.0));
         assert_eq!(runs_a_month("0 0 1 * *"), Some(1.0));
         assert_eq!(runs_a_month("0 0 1 1 *"), Some(0.0));
-        assert_eq!(runs_a_month("@daily"), None);
+        assert_eq!(runs_a_month("@daily"), Some(30.0));
+        // seconds first, names, Sunday as 7
+        assert_eq!(runs_a_month("*/10 * * * * *"), Some(259_200.0));
+        assert_eq!(runs_a_month("0 0 3 * * *"), Some(30.0));
+        assert_eq!(runs_a_month("*/5 * * * MON-FRI"), Some(6171.0));
+        assert_eq!(runs_a_month("0 3 * * fri-sun"), Some(13.0));
+        assert_eq!(runs_a_month("0 3 * * 7"), Some(4.0));
+        assert_eq!(runs_a_month("0 0 1 JAN,JUL *"), Some(0.0));
+        assert_eq!(runs_a_month("0 3 * * someday"), None);
         assert_eq!(runs_a_month("0 * * *"), None);
     }
 

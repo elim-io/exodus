@@ -219,12 +219,14 @@ fn product(expr: &str) -> u64 {
 /// An interval in seconds as the nearest cron line.
 fn every(secs: u64) -> String {
     match secs {
-        s if s >= 86_400 && s % 86_400 == 0 => match s / 86_400 {
+        // cron has no "every 90 minutes" or "every 36 hours": the nearest whole hours and days
+        s if s >= 86_400 => match (s + 43_200) / 86_400 {
             1 => "0 0 * * *".into(),
             d => format!("0 0 */{d} * *"),
         },
-        s if s >= 3600 && s % 3600 == 0 => match s / 3600 {
+        s if s >= 3600 => match (s + 1800) / 3600 {
             1 => "0 * * * *".into(),
+            24 => "0 0 * * *".into(),
             h => format!("0 */{h} * * *"),
         },
         s if s >= 120 && s % 60 == 0 => format!("*/{} * * * *", s / 60),
