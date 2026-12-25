@@ -730,7 +730,13 @@ fn render_bills_the_traffic_past_what_its_plan_includes() {
         }))
         .unwrap();
         let r = build(&f, &a, None, None);
-        r.cost.lines.iter().find(|l| l.part.kind == "traffic").unwrap().part.today
+        r.cost
+            .lines
+            .iter()
+            .find(|l| l.part.kind == "traffic")
+            .unwrap()
+            .part
+            .today
     };
     assert_eq!((today(5), today(100)), (Some(0), Some(1425)));
 }

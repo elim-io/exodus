@@ -937,7 +937,12 @@ fn day(f: &Findings, lines: &[Line], list: Option<&exodus_schema::PlatformList>,
     let cpu: f64 = lines
         .iter()
         .flat_map(|l| &l.uses)
-        .filter(|u| matches!(u.sku.as_str(), "run-cpu" | "job-cpu" | "run-cpu-always" | "instance-cpu"))
+        .filter(|u| {
+            matches!(
+                u.sku.as_str(),
+                "run-cpu" | "job-cpu" | "run-cpu-always" | "instance-cpu"
+            )
+        })
         .map(|u| u.qty)
         .sum();
     let platform = &f.platform.name;
@@ -969,7 +974,11 @@ fn day(f: &Findings, lines: &[Line], list: Option<&exodus_schema::PlatformList>,
         processes_all_day: billed,
         // an empty sum of f64 is -0.0, which prints as "-0.0"; adding 0.0 makes it 0
         cpu_hours_a_day: (cpu / exodus_cost::DAYS / 3600.0 * 100.0).round() / 100.0 + 0.0,
-        always_on: lines.iter().any(|l| l.uses.iter().any(|u| matches!(u.sku.as_str(), "run-cpu-always" | "instance-cpu"))),
+        always_on: lines.iter().any(|l| {
+            l.uses
+                .iter()
+                .any(|u| matches!(u.sku.as_str(), "run-cpu-always" | "instance-cpu"))
+        }),
         sleep_note,
         serverless: SERVERLESS.contains(&platform.as_str()),
     }
