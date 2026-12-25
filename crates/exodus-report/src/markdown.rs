@@ -426,7 +426,8 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
             cell(&l.part.now),
             cell(&after),
             today(l.part.today),
-            if l.part.kind == "bill" {
+            // the bill's own line, or a part that stays and is not priced: no figure rather than a free one
+            if l.part.kind == "bill" || (l.uses.is_empty() && l.part.removed.is_none()) {
                 "-".into()
             } else {
                 usd(l.cents)

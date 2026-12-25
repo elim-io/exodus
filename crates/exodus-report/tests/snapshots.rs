@@ -672,3 +672,17 @@ fn a_chat_bot_runs_as_a_cloud_run_instance_and_a_chat_service_stays_a_service() 
         r.cost.lines[0].part.after
     );
 }
+
+/// Cloud SQL does not run MongoDB: no Cloud SQL line, no pg_dump task, and "-" where nothing is priced.
+#[test]
+fn a_mongodb_app_is_not_sent_to_cloud_sql() {
+    let mut f = audit("node-railway");
+    let db = f.data.iter_mut().find(|d| d.kind == "db").unwrap();
+    db.engine = "MongoDB".into();
+    let r = build(&f, &Answers::default(), None, None);
+    let line = r.cost.lines.iter().find(|l| l.part.kind == "db").unwrap();
+    assert_eq!((line.cents, line.part.product.as_deref()), (0, None));
+    assert!(line.part.after.starts_with("MongoDB stays with its host"), "{}", line.part.after);
+    let md = exodus_report::markdown(&r, exodus_report::SITE, exodus_report::APP);
+    assert!(!md.contains("pg_dump into Cloud SQL"), "{md}");
+}

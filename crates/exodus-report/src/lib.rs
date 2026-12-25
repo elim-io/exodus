@@ -628,6 +628,7 @@ fn tasks<'r>(
         for d in &f.data {
             let step = match (d.kind.as_str(), d.engine.as_str()) {
                 ("db", "MySQL" | "MariaDB") => "mysqldump into Cloud SQL, then row counts and checksums per table",
+                ("db", "MongoDB") => continue, // it stays with its host
                 ("db", _) => "pg_dump into Cloud SQL, then row counts and checksums per table",
                 ("sqlite", _) => {
                     "a one-off script copies each SQLite table into a Firestore collection, a row a document, then \

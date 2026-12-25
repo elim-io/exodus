@@ -338,6 +338,14 @@ pub fn parts(f: &Findings, traffic: &str, fs: &Firestore, open: Option<&str>) ->
                 p.size_mb = d.size_mb;
                 out.push(p);
             }
+            // Cloud SQL does not run MongoDB: the database stays where it is, and nothing here prices it
+            "db" if d.engine == "MongoDB" => {
+                let now = format!("{}{version}{}", d.engine, size.clone().unwrap_or_default());
+                let after = "MongoDB stays with its host (Cloud SQL does not run it); not priced in this report";
+                let mut p = part(&d.id, "db", &d.name, planned(now), after.into(), None, vec![]);
+                p.size_mb = d.size_mb;
+                out.push(p);
+            }
             "db" => {
                 // Cloud SQL has no MariaDB: a MariaDB database moves to Cloud SQL for MySQL, which speaks its protocol
                 let engine = if d.engine == "MySQL" || d.engine == "MariaDB" {
