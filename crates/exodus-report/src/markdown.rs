@@ -42,6 +42,16 @@ fn cell(s: &str) -> String {
     s.replace('|', "\\|")
 }
 
+/// Inline code whatever it holds: a line with backticks of its own (a JavaScript template) gets a longer fence.
+fn code(s: &str) -> String {
+    let longest = s.split(|c| c != '`').map(str::len).max().unwrap_or(0);
+    if longest == 0 {
+        return format!("`{s}`");
+    }
+    let fence = "`".repeat(longest + 1);
+    format!("{fence} {s} {fence}")
+}
+
 fn today(c: Option<i64>) -> String {
     c.map_or_else(|| "-".into(), usd)
 }
@@ -630,9 +640,9 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
             let design = f.at == "design";
             let mut block = vec![format!("**{}. {}**", f.i, f.title)];
             block.push(if design {
-                format!("Decision: `{}`", f.code)
+                format!("Decision: {}", code(&f.code))
             } else {
-                format!("`{}`: `{}`", f.at, f.code)
+                format!("{}: {}", code(&f.at), code(&f.code))
             });
             block.push(format!("Why: {}", f.why));
             block.push(format!("{}: {}", if design { "How" } else { "Instead" }, f.fix));
@@ -842,6 +852,13 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
 #[cfg(test)]
 mod tests {
     use super::*;
+
+    #[test]
+    fn a_code_line_with_backticks_stays_one_piece_of_code() {
+        assert_eq!(code("fs.writeFile(p)"), "`fs.writeFile(p)`");
+        assert_eq!(code("get(`/u/${id}`)"), "`` get(`/u/${id}`) ``");
+        assert_eq!(code("a ``` b"), "```` a ``` b ````");
+    }
 
     #[test]
     fn money_and_dates_as_the_cabinet_prints_them() {
