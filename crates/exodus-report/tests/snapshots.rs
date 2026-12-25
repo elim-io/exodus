@@ -686,3 +686,21 @@ fn a_mongodb_app_is_not_sent_to_cloud_sql() {
     let md = exodus_report::markdown(&r, exodus_report::SITE, exodus_report::APP);
     assert!(!md.contains("pg_dump into Cloud SQL"), "{md}");
 }
+
+/// Render's free web service costs nothing today, so the move is no saving on it.
+#[test]
+fn a_free_render_service_costs_nothing_today() {
+    let mut f = audit("django-render");
+    f.platform.sleep = None;
+    let today = |f: &Findings| {
+        let r = build(f, &Answers::default(), None, None);
+        r.cost.lines.iter().find(|l| l.part.kind == "web").unwrap().part.today
+    };
+    assert_eq!(f.processes.iter().filter(|p| p.kind == "web").count(), 1);
+    assert_eq!(today(&f), Some(700));
+    f.platform.sleep = Some(exodus_schema::Sleep {
+        on: true,
+        from: "render.yaml:5".into(),
+    });
+    assert_eq!(today(&f), Some(0));
+}
