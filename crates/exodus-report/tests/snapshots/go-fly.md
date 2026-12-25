@@ -54,7 +54,7 @@ What works differently:
 ## Cost
 
 Assumptions: 500 visitors a day, europe-west1 (Belgium), 5 GB of egress a month.
-Prices: Google list prices, europe-west1, read Oct 9, 2026.
+Prices: Google list prices, europe-west1, read Dec 25, 2026.
 
 | Part | Now | On Google Cloud | Today | Cloud Run |
 |---|---|---|---:|---:|
@@ -220,7 +220,7 @@ Exodus knowledge base:
 - https://exodus.elim.io/blog/cloud-sql-firestore-or-serverless-postgres (cited in Finding 1)
 - https://exodus.elim.io/blog/cron-and-timers-with-cloud-scheduler (cited in Finding 2)
 
-Google's price lists, read Oct 9, 2026:
+Google's price lists, read Dec 25, 2026:
 
 - Cloud Run pricing: https://cloud.google.com/run/pricing
 - Cloud Scheduler pricing: https://cloud.google.com/scheduler/pricing

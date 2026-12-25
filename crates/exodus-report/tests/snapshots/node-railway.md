@@ -56,7 +56,7 @@ What works differently:
 ## Cost
 
 Assumptions: 500 visitors a day, europe-west1 (Belgium), 5 GB of egress a month.
-Prices: Google list prices, europe-west1, read Oct 9, 2026.
+Prices: Google list prices, europe-west1, read Dec 25, 2026.
 
 | Part | Now | On Google Cloud | Today | Cloud Run |
 |---|---|---|---:|---:|
@@ -265,7 +265,7 @@ Exodus knowledge base:
 - https://exodus.elim.io/blog/files-and-uploads-with-cloud-storage (cited in Finding 3)
 - https://exodus.elim.io/blog/background-workers-with-cloud-tasks (cited in Finding 4)
 
-Google's price lists, read Oct 9, 2026:
+Google's price lists, read Dec 25, 2026:
 
 - Cloud Run pricing: https://cloud.google.com/run/pricing
 - Cloud Tasks pricing: https://cloud.google.com/tasks/pricing

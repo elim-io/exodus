@@ -13,8 +13,9 @@ use exodus_schema::{Assumptions, PlatformPrices, PricedUse, Prices, Use};
 /// The month a per-visit use is multiplied over.
 pub const DAYS: f64 = 30.0;
 
-/// Cloud Run's Tier 2 regions cost this much of Tier 1.
+/// Cloud Run's Tier 2 regions cost this much of Tier 1: CPU and memory by the request, and those of an instance or a job.
 const TIER2: f64 = 1.4;
+const TIER2_INSTANCE: f64 = 1.2;
 
 /// `prices.json` as shipped with this build.
 pub fn bundled() -> Prices {
@@ -44,9 +45,14 @@ pub fn unit_price(p: &Prices, sku: &str, region: &str) -> Result<f64, String> {
         .regions
         .get(region)
         .ok_or_else(|| format!("unknown region {region}"))?;
+    // a region's own price stands beside the sku as `sku@region`
+    if let Some(own) = p.skus.get(&format!("{sku}@{region}")) {
+        return Ok(own.price);
+    }
     Ok(match (sku, d.scope.as_deref()) {
         ("gcs", _) => r.gcs,
         (_, Some("run")) if r.tier == 2 => d.price * TIER2,
+        (_, Some("run-instance")) if r.tier == 2 => d.price * TIER2_INSTANCE,
         (_, Some("sql")) => d.price * r.sql,
         _ => d.price,
     })
@@ -117,10 +123,32 @@ mod tests {
         assert_eq!(p.date.len(), 10);
         for (id, s) in &p.skus {
             assert!(p.products.contains_key(&s.product), "{id} product {}", s.product);
-            assert!(matches!(s.scope.as_deref(), None | Some("run" | "sql")), "{id} scope");
+            assert!(
+                matches!(s.scope.as_deref(), None | Some("run" | "run-instance" | "sql")),
+                "{id} scope"
+            );
         }
         for (id, r) in &p.regions {
             assert!(matches!(r.tier, 1 | 2), "{id} tier");
+        }
+    }
+
+    /// Prices of four lines in Tier 2 and dear regions as the Cloud Billing Catalog lists them, read 2026-12-25.
+    #[test]
+    fn a_region_costs_what_the_catalog_says() {
+        let p = bundled();
+        let at = |sku: &str, region: &str| unit_price(&p, sku, region).unwrap();
+        let near = |a: f64, b: f64| assert!((a / b - 1.0).abs() < 0.005, "{a} {b}");
+        near(at("run-cpu", "europe-west2"), 0.0000336);
+        near(at("run-cpu-always", "europe-west2"), 0.0000216);
+        near(at("run-req", "europe-west2"), 0.0000004);
+        near(at("sql-f1", "asia-southeast1"), 0.0147);
+        near(at("redis-m1", "southamerica-east1"), 0.087);
+        near(at("redis-m1", "europe-west1"), 0.051);
+        // every override names a sku and a region of the list
+        for id in p.skus.keys().filter(|k| k.contains('@')) {
+            let (sku, region) = id.split_once('@').unwrap();
+            assert!(p.skus.contains_key(sku) && p.regions.contains_key(region), "{id}");
         }
     }
 

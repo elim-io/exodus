@@ -221,7 +221,7 @@
   ],
   "cents": [
    0,
-   1086,
+   1124,
    0,
    5,
    3,
@@ -229,7 +229,7 @@
    120
   ],
   "today": 3520,
-  "cloudRun": 1214
+  "cloudRun": 1252
  },
  {
   "name": "acme-api report 1 in us-central1",
@@ -453,7 +453,7 @@
   ],
   "cents": [
    0,
-   1124,
+   1311,
    0,
    4,
    3,
@@ -461,7 +461,7 @@
    120
   ],
   "today": 3520,
-  "cloudRun": 1251
+  "cloudRun": 1438
  },
  {
   "name": "acme-api report 1 at 10000 visits",
@@ -1015,7 +1015,7 @@
    0,
    0,
    0,
-   1086,
+   1124,
    0,
    5,
    3,
@@ -1023,7 +1023,7 @@
    120
   ],
   "today": 4800,
-  "cloudRun": 1214
+  "cloudRun": 1252
  },
  {
   "name": "acme-api report 2 in us-central1",
@@ -1345,7 +1345,7 @@
    0,
    0,
    0,
-   1124,
+   1311,
    0,
    4,
    3,
@@ -1353,7 +1353,7 @@
    120
   ],
   "today": 4800,
-  "cloudRun": 1251
+  "cloudRun": 1438
  },
  {
   "name": "acme-api report 2 at 10000 visits",
@@ -2005,7 +2005,7 @@
    274,
    66,
    0,
-   1086,
+   1124,
    0,
    5,
    3,
@@ -2013,7 +2013,7 @@
    48
   ],
   "today": 4800,
-  "cloudRun": 1482
+  "cloudRun": 1520
  },
  {
   "name": "acme-api report 3 in us-central1",
@@ -2335,7 +2335,7 @@
    274,
    66,
    0,
-   1124,
+   1311,
    0,
    4,
    3,
@@ -2343,7 +2343,7 @@
    48
   ],
   "today": 4800,
-  "cloudRun": 1519
+  "cloudRun": 1706
  },
  {
   "name": "acme-api report 3 at 20000 visits",
@@ -3427,13 +3427,13 @@
    }
   ],
   "cents": [
-   7573,
+   6415,
    0,
    0,
    180
   ],
   "today": 2500,
-  "cloudRun": 7753
+  "cloudRun": 6595
  },
  {
   "name": "render-landing report 1 in us-central1",
@@ -3563,13 +3563,13 @@
    }
   ],
   "cents": [
-   7573,
+   6415,
    0,
    0,
    180
   ],
   "today": 2500,
-  "cloudRun": 7753
+  "cloudRun": 6595
  },
  {
   "name": "render-landing report 1 at 50000 visits",
@@ -5013,13 +5013,13 @@
    0,
    0,
    1,
-   1086,
+   1124,
    4,
    0,
    24
   ],
   "today": 2000,
-  "cloudRun": 1115
+  "cloudRun": 1153
  },
  {
   "name": "invoices report 1 in us-central1",
@@ -5277,13 +5277,13 @@
    0,
    0,
    1,
-   1124,
+   1311,
    4,
    0,
    24
   ],
   "today": 2000,
-  "cloudRun": 1153
+  "cloudRun": 1340
  },
  {
   "name": "invoices report 1 at 2000 visits",
@@ -5804,14 +5804,14 @@
   "cents": [
    0,
    0,
-   1086,
+   1124,
    2,
    0,
    0,
    60
   ],
   "today": 0,
-  "cloudRun": 1148
+  "cloudRun": 1186
  },
  {
   "name": "class-booking report 1 in us-central1",
@@ -6068,14 +6068,14 @@
   "cents": [
    0,
    0,
-   1124,
+   1311,
    2,
    0,
    0,
    60
   ],
   "today": 0,
-  "cloudRun": 1186
+  "cloudRun": 1373
  },
  {
   "name": "class-booking report 1 at 3000 visits",

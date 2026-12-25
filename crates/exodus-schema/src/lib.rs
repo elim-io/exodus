@@ -216,7 +216,7 @@ pub struct Prices {
 #[serde(rename_all = "camelCase", deny_unknown_fields)]
 pub struct Region {
     pub place: String,
-    /// Cloud Run's price tier: 1 or 2 (Tier 2 is Tier 1 x 1.4).
+    /// Cloud Run's price tier: 1 or 2 (what Tier 2 adds, by the sku's `scope`).
     pub tier: u8,
     /// The factor on Cloud SQL's Tier 1 price.
     pub sql: f64,
@@ -234,7 +234,7 @@ pub struct Sku {
     pub unit: String,
     pub price: f64,
     pub free: f64,
-    /// "run": 1.4x in a Tier 2 region; "sql": times the region's `sql` factor.
+    /// "run": 1.4x in a Tier 2 region; "run-instance": 1.2x there; "sql": times the region's `sql` factor.
     #[serde(default, skip_serializing_if = "Option::is_none")]
     pub scope: Option<String>,
     /// A key of `products`.

@@ -35,13 +35,13 @@
     "egressGb": 4.0
   },
   "prices": {
-    "date": "2026-10-09",
-    "source": "Google Cloud pricing pages, read 2026-10-09: Cloud Run Tier 1 and its free tiers, Cloud SQL db-f1-micro and SSD and Secret Manager as published; Tier 2 is Tier 1 x 1.4; Cloud SQL and Cloud Storage outside europe-west1 and us-central1 are estimates. Firestore Standard edition from the Cloud Billing Catalog, read 2026-10-13: reads, writes and storage at europe-west1's price in every region (the catalog lists $0.03 to $0.06 per 100,000 reads across these regions); its free quota of 50,000 reads, 20,000 writes and 1 GiB a day covers one database a project, is counted in operations, so it is the same in every region, and a month holds 30 days of it. Checked against Google's bill and pricing pages 2026-10-11: Cloud Storage keeps 5,000 free class A operations in every region (the 5 GB of storage is US-only); egress stays at the published $0.12 a GB although Cloud Run bills $0.105 a GiB from Europe to Europe. Twelve more regions added 2026-10-12: each region's Cloud Run tier from Google's Cloud Run locations page, read 2026-10-12; their Cloud SQL and Cloud Storage factors are estimates; the 5 GB free Cloud Storage applies in us-central1, us-east1 and us-west1. Cloud Run instances (Preview) from cloud.google.com/run/pricing, read 2026-10-27: $0.00000027 a vCPU-second (a shared vCPU with a 6.25% baseline outside its burst budget) and $0.00000193 a GiB-second at Tier 1, no free tier; Google's launch post prices 1 vCPU and 1 GiB for 30 days at $5.70, which these give. Memorystore for Redis from the Cloud Billing Catalog, read 2026-12-25: Basic tier, 1 to 4 GB (M1), at europe-west1's $0.051 a GiB-hour in every region (the catalog lists $0.049 to $0.087 across these regions)",
+    "date": "2026-12-25",
+    "source": "Google Cloud pricing pages, read 2026-10-09: Cloud Run Tier 1 and its free tiers, Cloud SQL db-f1-micro and SSD and Secret Manager as published; Tier 2 is Tier 1 x 1.4; Cloud SQL and Cloud Storage outside europe-west1 and us-central1 are estimates. Firestore Standard edition from the Cloud Billing Catalog, read 2026-10-13: reads, writes and storage at europe-west1's price in every region (the catalog lists $0.03 to $0.06 per 100,000 reads across these regions); its free quota of 50,000 reads, 20,000 writes and 1 GiB a day covers one database a project, is counted in operations, so it is the same in every region, and a month holds 30 days of it. Checked against Google's bill and pricing pages 2026-10-11: Cloud Storage keeps 5,000 free class A operations in every region (the 5 GB of storage is US-only); egress stays at the published $0.12 a GB although Cloud Run bills $0.105 a GiB from Europe to Europe. Twelve more regions added 2026-10-12: each region's Cloud Run tier from Google's Cloud Run locations page, read 2026-10-12; their Cloud SQL and Cloud Storage factors are estimates; the 5 GB free Cloud Storage applies in us-central1, us-east1 and us-west1. Cloud Run instances (Preview) from cloud.google.com/run/pricing, read 2026-10-27: $0.00000027 a vCPU-second (a shared vCPU with a 6.25% baseline outside its burst budget) and $0.00000193 a GiB-second at Tier 1, no free tier; Google's launch post prices 1 vCPU and 1 GiB for 30 days at $5.70, which these give. Memorystore for Redis from the Cloud Billing Catalog, read 2026-12-25: Basic tier, 1 to 4 GB (M1), by the GiB-hour. The whole list read again 2026-12-25 against the Cloud Billing Catalog: every price above at europe-west1 as before; in Tier 2 only request-based CPU and memory are x 1.4, instance-based CPU and memory, jobs and instances are x 1.2, and requests cost the same everywhere; the Cloud SQL factors and Memorystore's price of each region are the catalog's (an entry named sku@region is that region's own price)",
     "regions": {
       "asia-northeast1": {
         "place": "Tokyo",
         "tier": 1,
-        "sql": 1.28,
+        "sql": 1.33,
         "gcs": 0.023,
         "gcsFree": 0.0
       },
@@ -55,14 +55,14 @@
       "asia-southeast1": {
         "place": "Singapore",
         "tier": 2,
-        "sql": 1.2,
+        "sql": 1.4,
         "gcs": 0.02,
         "gcsFree": 0.0
       },
       "australia-southeast1": {
         "place": "Sydney",
         "tier": 2,
-        "sql": 1.4,
+        "sql": 1.35,
         "gcs": 0.023,
         "gcsFree": 0.0
       },
@@ -83,14 +83,14 @@
       "europe-west2": {
         "place": "London",
         "tier": 2,
-        "sql": 1.16,
+        "sql": 1.2,
         "gcs": 0.023,
         "gcsFree": 0.0
       },
       "europe-west3": {
         "place": "Frankfurt",
         "tier": 2,
-        "sql": 1.16,
+        "sql": 1.2,
         "gcs": 0.023,
         "gcsFree": 0.0
       },
@@ -118,7 +118,7 @@
       "southamerica-east1": {
         "place": "Sao Paulo",
         "tier": 2,
-        "sql": 1.58,
+        "sql": 1.5,
         "gcs": 0.035,
         "gcsFree": 0.0
       },
@@ -139,7 +139,7 @@
       "us-east4": {
         "place": "Northern Virginia",
         "tier": 1,
-        "sql": 1.13,
+        "sql": 1.07,
         "gcs": 0.023,
         "gcsFree": 0.0
       },
@@ -206,7 +206,7 @@
         "unit": "vCPU-s",
         "price": 2.7e-7,
         "free": 0.0,
-        "scope": "run",
+        "scope": "run-instance",
         "product": "run"
       },
       "instance-mem": {
@@ -214,7 +214,7 @@
         "unit": "GiB-s",
         "price": 1.93e-6,
         "free": 0.0,
-        "scope": "run",
+        "scope": "run-instance",
         "product": "run"
       },
       "job-cpu": {
@@ -222,7 +222,7 @@
         "unit": "vCPU-s",
         "price": 0.000018,
         "free": 240000.0,
-        "scope": "run",
+        "scope": "run-instance",
         "product": "run"
       },
       "job-mem": {
@@ -230,13 +230,104 @@
         "unit": "GiB-s",
         "price": 2e-6,
         "free": 450000.0,
-        "scope": "run",
+        "scope": "run-instance",
         "product": "run"
       },
       "redis-m1": {
         "what": "Memorystore for Redis, Basic tier",
         "unit": "GiB-hours",
         "price": 0.051,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@asia-northeast1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.065,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@asia-south1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.063,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@asia-southeast1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.065,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@australia-southeast1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.065,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@europe-west2": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.053,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@europe-west3": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.053,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@europe-west9": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.057,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@northamerica-northeast1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.052,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@southamerica-east1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.087,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@us-central1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.049,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@us-east1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.049,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@us-east4": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.049,
+        "free": 0.0,
+        "product": "memorystore"
+      },
+      "redis-m1@us-west1": {
+        "what": "Memorystore for Redis, Basic tier",
+        "unit": "GiB-hours",
+        "price": 0.049,
         "free": 0.0,
         "product": "memorystore"
       },
@@ -253,7 +344,7 @@
         "unit": "vCPU-s",
         "price": 0.000018,
         "free": 240000.0,
-        "scope": "run",
+        "scope": "run-instance",
         "product": "run"
       },
       "run-mem": {
@@ -269,7 +360,7 @@
         "unit": "GiB-s",
         "price": 2e-6,
         "free": 450000.0,
-        "scope": "run",
+        "scope": "run-instance",
         "product": "run"
       },
       "run-req": {
@@ -277,7 +368,6 @@
         "unit": "requests",
         "price": 4e-7,
         "free": 2000000.0,
-        "scope": "run",
         "product": "run"
       },
       "scheduler": {

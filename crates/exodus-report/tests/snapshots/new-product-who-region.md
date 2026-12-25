@@ -19,9 +19,9 @@ The parts, as planned:
 
 ## Summary
 
-**class-booking fits Cloud Run at about $11.48 a month at launch.**
+**class-booking fits Cloud Run at about $11.86 a month at launch.**
 
-At launch $11.48 a month at 300 visitors a day. In a year $16.48 a month at 2,675 a day, at 20% growth a month. The free tier covers $0.54 a month at launch.
+At launch $11.86 a month at 300 visitors a day. In a year $16.86 a month at 2,675 a day, at 20% growth a month. The free tier covers $0.53 a month at launch.
 
 Confidence: high. All 6 questions answered.
 
@@ -52,18 +52,18 @@ What works differently:
 ## Cost
 
 Assumptions: 300 visitors a day, europe-west3 (Frankfurt), 5 GB of egress a month.
-Prices: Google list prices, europe-west3, read Oct 9, 2026.
+Prices: Google list prices, europe-west3, read Dec 25, 2026.
 
 | Part | Now | On Google Cloud | Today | Cloud Run |
 |---|---|---|---:|---:|
 | api and app | Planned | Cloud Run service, request-based, scales to zero | - | $0.00 |
 | reminders | Planned | Cloud Scheduler, 1 job, calling the service | - | $0.00 |
-| Postgres | Planned | Cloud SQL for PostgreSQL, db-f1-micro, 10 GB SSD | - | $10.86 |
+| Postgres | Planned | Cloud SQL for PostgreSQL, db-f1-micro, 10 GB SSD | - | $11.24 |
 | photos | Planned | Cloud Storage bucket, Standard | - | $0.02 |
 | builds | Planned | Artifact Registry, the last 3 images | - | $0.00 |
 | variables | Planned | Secret Manager, 5 secrets | - | $0.00 |
 | egress | Planned | Traffic out | - | $0.60 |
-| **Total a month** | | | **-** | **$11.48** |
+| **Total a month** | | | **-** | **$11.86** |
 
 Today: nothing, the product is not built yet.
 
@@ -73,13 +73,13 @@ How each Cloud Run number is computed:
 
 - api and app, Cloud Run CPU, request-based: 2,700 vCPU-s x $0.0000336 = $0.09, less $0.09 free = $0.00 (6 requests a visitor, 0.05 s of 1 vCPU and 0.5 GiB each)
 - api and app, Cloud Run memory, request-based: 1,350 GiB-s x $0.0000035 = $0.00, less $0.00 free = $0.00 (6 requests a visitor, 0.05 s of 1 vCPU and 0.5 GiB each)
-- api and app, Cloud Run requests: 54,000 requests x $0.00000056 = $0.03, less $0.03 free = $0.00 (6 requests a visitor)
+- api and app, Cloud Run requests: 54,000 requests x $0.0000004 = $0.02, less $0.02 free = $0.00 (6 requests a visitor)
 - reminders, Cloud Scheduler jobs: 1 jobs x $0.10 = $0.10, less $0.10 free = $0.00 (*/15 * * * *)
 - reminders, Cloud Run CPU, request-based: 144 vCPU-s x $0.0000336 = $0.00, less $0.00 free = $0.00 (2,880 passes a month called on the service, 0.05 s of 1 vCPU each, as one of its requests)
 - reminders, Cloud Run memory, request-based: 72 GiB-s x $0.0000035 = $0.00, less $0.00 free = $0.00 (the same passes at 0.5 GiB)
-- reminders, Cloud Run requests: 2,880 requests x $0.00000056 = $0.00, less $0.00 free = $0.00 (one request a pass)
-- Postgres, Cloud SQL db-f1-micro: 730 hours x $0.01218 = $8.89 (always on, 730 hours)
-- Postgres, Cloud SQL SSD storage: 10 GB-months x $0.1972 = $1.97 (10 GB, Cloud SQL's smallest disk)
+- reminders, Cloud Run requests: 2,880 requests x $0.0000004 = $0.00, less $0.00 free = $0.00 (one request a pass)
+- Postgres, Cloud SQL db-f1-micro: 730 hours x $0.0126 = $9.20 (always on, 730 hours)
+- Postgres, Cloud SQL SSD storage: 10 GB-months x $0.204 = $2.04 (10 GB, Cloud SQL's smallest disk)
 - photos, Cloud Storage, Standard: 1 GB-months x $0.023 = $0.02 (1 GB of files)
 - photos, Cloud Storage writes, class A: 2,000 writes x $0.000005 = $0.01, less $0.01 free = $0.00 (about 2,000 files written a month, taken as the count)
 - builds, Artifact Registry storage: 0.09 GB-months x $0.10 = $0.01, less $0.01 free = $0.00 (3 images of 30 MB)
@@ -216,7 +216,7 @@ Exodus knowledge base:
 - https://exodus.elim.io/blog/background-workers-with-cloud-tasks (cited in Finding 2)
 - https://exodus.elim.io/blog/sessions-without-redis (cited in Finding 3)
 
-Google's price lists, read Oct 9, 2026:
+Google's price lists, read Dec 25, 2026:
 
 - Cloud Run pricing: https://cloud.google.com/run/pricing
 - Cloud Scheduler pricing: https://cloud.google.com/scheduler/pricing
