@@ -51,7 +51,11 @@ pub fn read(f: &mut Facts, file: &str, text: &str) {
             .map(|n| n.value.clone())
             .or_else(|| f.docker_cmd.clone())
             .unwrap_or_default();
-        let kind = if kind == "worker" && scheduler(&command) { "cron" } else { kind };
+        let kind = if kind == "worker" && scheduler(&command) {
+            "cron"
+        } else {
+            kind
+        };
         let mut p = process(kind, kind, name, &command, at(file, start.map_or(svc.line, |n| n.line)));
         if let Some(s) = svc.get("schedule") {
             p.schedules = Some(vec![Schedule {

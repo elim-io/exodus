@@ -212,7 +212,10 @@ fn value(kind: &str, v: &str, findings: Option<&Findings>) -> Result<Value, Stri
             }
             // the parts of one bill are not more than the bill
             let sum = |keep: fn(&str) -> bool| -> u64 {
-                map.iter().filter(|(k, _)| keep(k)).filter_map(|(_, c)| c.as_u64()).sum()
+                map.iter()
+                    .filter(|(k, _)| keep(k))
+                    .filter_map(|(_, c)| c.as_u64())
+                    .sum()
             };
             let (total, named) = (sum(|k| k == "total"), sum(|k| k != "total"));
             if map.contains_key("total") && named > total {

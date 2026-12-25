@@ -72,7 +72,13 @@ pub fn read(f: &mut Facts, text: &str) {
     // the groups Fly sends requests to: `processes` of `[http_service]` and of each `[[services]]`, else the default
     let mut web_groups: Vec<String> = http
         .into_iter()
-        .chain(t.get("services").and_then(|s| s.as_array()).into_iter().flatten())
+        .chain(
+            t.get("services")
+                .and_then(|s| s.as_array())
+                .into_iter()
+                .flatten()
+                .filter_map(|s| s.as_table()),
+        )
         .filter_map(|s| s.get("processes").and_then(|p| p.as_array()))
         .flatten()
         .filter_map(|v| v.as_str().map(String::from))
@@ -154,7 +160,10 @@ mod tests {
              [[services]]\ninternal_port = 8080\nprocesses = [\"server\"]\n",
         );
         let kind = |name: &str| f.processes.iter().find(|p| p.name == name).map(|p| p.kind.as_str());
-        assert_eq!((kind("server"), kind("jobs"), kind("beat")), (Some("web"), Some("worker"), Some("cron")));
+        assert_eq!(
+            (kind("server"), kind("jobs"), kind("beat")),
+            (Some("web"), Some("worker"), Some("cron"))
+        );
         assert!(f.processes.iter().all(|p| p.always_on));
     }
 
