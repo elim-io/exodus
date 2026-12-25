@@ -438,9 +438,8 @@ fn verdict<'r>(
         format!("Ready after {n}"),
         format!("You can move {name} to Cloud Run after {n}"),
         format!(
-            "{}{} need{} a change{} before Cloud Run; the rest moves as it is.",
-            what[..1].to_uppercase(),
-            &what[1..],
+            "{} need{} a change{} before Cloud Run; the rest moves as it is.",
+            capital(&what),
             if many { "" } else { "s" },
             if many { " each" } else { "" }
         ),
@@ -1067,9 +1066,8 @@ fn since(prev: &Report, r: &Report) -> Since {
     let traffic = &r.project.traffic;
     if a.visits != b.visits {
         lines.push(format!(
-            "{}{} a day {} -> {}",
-            traffic[..1].to_uppercase(),
-            &traffic[1..],
+            "{} a day {} -> {}",
+            capital(traffic),
             num(a.visits as f64),
             num(b.visits as f64)
         ));
@@ -1108,8 +1106,22 @@ fn since(prev: &Report, r: &Report) -> Since {
     Since { prev: prev.n, lines }
 }
 
+/// The words with a capital first letter, in any alphabet; empty stays empty.
+fn capital(s: &str) -> String {
+    let mut c = s.chars();
+    c.next()
+        .map_or_else(String::new, |first| first.to_uppercase().chain(c).collect())
+}
+
 #[cfg(test)]
 mod tests {
+    #[test]
+    fn a_capital_in_any_alphabet() {
+        assert_eq!(capital("visitors"), "Visitors");
+        assert_eq!(capital("посетители"), "Посетители");
+        assert_eq!(capital(""), "");
+    }
+
     use super::*;
 
     fn finding(id: &str, at: &str) -> ReportFinding {
