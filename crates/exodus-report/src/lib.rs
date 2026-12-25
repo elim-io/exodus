@@ -937,7 +937,7 @@ fn day(f: &Findings, lines: &[Line], list: Option<&exodus_schema::PlatformList>,
     let cpu: f64 = lines
         .iter()
         .flat_map(|l| &l.uses)
-        .filter(|u| matches!(u.sku.as_str(), "run-cpu" | "job-cpu" | "run-cpu-always"))
+        .filter(|u| matches!(u.sku.as_str(), "run-cpu" | "job-cpu" | "run-cpu-always" | "instance-cpu"))
         .map(|u| u.qty)
         .sum();
     let platform = &f.platform.name;
@@ -945,6 +945,8 @@ fn day(f: &Findings, lines: &[Line], list: Option<&exodus_schema::PlatformList>,
         .processes
         .iter()
         .filter(|p| matches!(p.kind.as_str(), "web" | "worker" | "cron") && p.always_on)
+        // a web process the platform puts to sleep is not billed every hour
+        .filter(|p| p.kind != "web" || !f.platform.sleep.as_ref().is_some_and(|s| s.on))
         .count() as u32;
     let sleep_note = if new {
         Some("A server you rent bills every hour, busy or not.".into())
@@ -967,7 +969,7 @@ fn day(f: &Findings, lines: &[Line], list: Option<&exodus_schema::PlatformList>,
         processes_all_day: billed,
         // an empty sum of f64 is -0.0, which prints as "-0.0"; adding 0.0 makes it 0
         cpu_hours_a_day: (cpu / exodus_cost::DAYS / 3600.0 * 100.0).round() / 100.0 + 0.0,
-        always_on: lines.iter().any(|l| l.uses.iter().any(|u| u.sku == "run-cpu-always")),
+        always_on: lines.iter().any(|l| l.uses.iter().any(|u| matches!(u.sku.as_str(), "run-cpu-always" | "instance-cpu"))),
         sleep_note,
         serverless: SERVERLESS.contains(&platform.as_str()),
     }

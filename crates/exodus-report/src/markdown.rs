@@ -313,7 +313,7 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
         ));
     }
     weekday.push(if d.always_on {
-        "- On Cloud Run: billed every hour as well; the CPU is busy most of the day.".into()
+        "- On Cloud Run: one copy is billed every hour as well; anything else only while it works.".into()
     } else {
         let h = if d.cpu_hours_a_day < 10.0 {
             format!("{:.1}", d.cpu_hours_a_day)

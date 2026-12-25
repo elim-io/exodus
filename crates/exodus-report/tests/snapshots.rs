@@ -715,6 +715,8 @@ fn a_free_render_service_costs_nothing_today() {
         from: "render.yaml:5".into(),
     });
     assert_eq!(today(&f), Some(0));
+    // the worker is on all day, the sleeping web process is not
+    assert_eq!(build(&f, &Answers::default(), None, None).day.processes_all_day, 1);
 }
 
 /// Render's Hobby workspace includes 5 GB sent out a month, then bills $0.15 a GB.
