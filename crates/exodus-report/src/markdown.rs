@@ -313,7 +313,22 @@ pub fn markdown(r: &Report, site: &str, app: &str) -> String {
         ));
     }
     weekday.push(if d.always_on {
-        "- On Cloud Run: one copy is billed every hour as well; anything else only while it works.".into()
+        let on = |sku: &str| matches!(sku, "run-cpu-always" | "instance-cpu");
+        let copies = r
+            .cost
+            .lines
+            .iter()
+            .filter(|l| l.uses.iter().any(|u| on(&u.sku)))
+            .count();
+        format!(
+            "- On Cloud Run: {} billed every hour{}; other processes only while they work.",
+            if copies == 1 {
+                "one copy is".into()
+            } else {
+                format!("{copies} copies are")
+            },
+            if new || d.processes_all_day > 0 { " as well" } else { "" }
+        )
     } else {
         let h = if d.cpu_hours_a_day < 10.0 {
             format!("{:.1}", d.cpu_hours_a_day)

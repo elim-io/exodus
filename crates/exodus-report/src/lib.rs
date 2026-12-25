@@ -548,7 +548,7 @@ fn tasks<'r>(
     }
 
     let product = |p: &str| lines.iter().any(|l| l.part.product.as_deref() == Some(p));
-    let (sql, firestore) = (product("cloud-sql"), product("firestore"));
+    let (sql, firestore, redis) = (product("cloud-sql"), product("firestore"), product("memorystore"));
     let bots: Vec<&str> = lines
         .iter()
         .filter(|l| l.uses.iter().any(|u| u.sku == "instance-cpu"))
@@ -561,6 +561,7 @@ fn tasks<'r>(
         (service, "service"),
         (sql, "Cloud SQL"),
         (firestore, "Firestore"),
+        (redis, "Memorystore"),
         (has("files"), "bucket"),
         (product("cloud-tasks"), "queue"),
         (has("cron"), "scheduler"),
@@ -581,6 +582,12 @@ fn tasks<'r>(
         detail.push_str(
             " Firestore's (default) database in Native mode in the service's region, the one database the free quota \
              covers; the service's account gets roles/datastore.user.",
+        );
+    }
+    if redis {
+        detail.push_str(
+            " Memorystore for Redis, Basic tier, 1 GB, in the service's region; it has a private address only, which the \
+             service reaches through Direct VPC egress.",
         );
     }
     if !bots.is_empty() {
@@ -946,12 +953,14 @@ fn day(f: &Findings, lines: &[Line], list: Option<&exodus_schema::PlatformList>,
         .map(|u| u.qty)
         .sum();
     let platform = &f.platform.name;
+    let webs = f.processes.iter().filter(|p| p.kind == "web").count();
     let billed = f
         .processes
         .iter()
         .filter(|p| matches!(p.kind.as_str(), "web" | "worker" | "cron") && p.always_on)
-        // a web process the platform puts to sleep is not billed every hour
-        .filter(|p| p.kind != "web" || !f.platform.sleep.as_ref().is_some_and(|s| s.on))
+        // a web process the platform puts to sleep is not billed every hour; the findings keep the setting of one web
+        // service, so with several it says nothing about the others
+        .filter(|p| p.kind != "web" || webs > 1 || !f.platform.sleep.as_ref().is_some_and(|s| s.on))
         .count() as u32;
     let sleep_note = if new {
         Some("A server you rent bills every hour, busy or not.".into())

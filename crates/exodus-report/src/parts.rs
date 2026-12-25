@@ -413,7 +413,14 @@ pub fn parts(f: &Findings, traffic: &str, fs: &Firestore, open: Option<&str>) ->
                 let removed = takes_over(f, &d.id);
                 let mut p = part(&d.id, "cache", &d.name, planned(now), String::new(), None, vec![]);
                 if removed.is_empty() {
-                    p.after = "Memorystore for Redis, Basic, 1 GB; not priced in this report".into();
+                    p.after = "Memorystore for Redis, Basic, 1 GB".into();
+                    p.product = Some("memorystore".into());
+                    p.uses = vec![use_(
+                        "redis-m1",
+                        730.0,
+                        None,
+                        "1 GB, its smallest size, always on, 730 hours",
+                    )];
                 } else {
                     p.after = "Nothing".into();
                     p.removed = Some(join(&removed));

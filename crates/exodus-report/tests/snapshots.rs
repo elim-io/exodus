@@ -589,6 +589,11 @@ fn only_users_open_connections_price_the_service_as_one_instance_always_on() {
     // 30 days of 1 vCPU less the free 240,000 vCPU-s at $0.000018, and 0.5 GiB less 450,000 GiB-s at $0.000002
     assert_eq!(w.cents, 4234 + 169);
     assert!(r.day.always_on);
+    let md = exodus_report::markdown(&r, exodus_report::SITE, exodus_report::APP);
+    assert!(
+        md.contains("one copy is billed every hour as well; other processes"),
+        "{md}"
+    );
     // that instance serves the worker's jobs too: they are not billed a second time by the request
     let worker = r.cost.lines.iter().find(|l| l.part.kind == "worker").unwrap();
     let skus: Vec<&str> = worker.uses.iter().map(|u| u.sku.as_str()).collect();
@@ -717,6 +722,12 @@ fn a_free_render_service_costs_nothing_today() {
     assert_eq!(today(&f), Some(0));
     // the worker is on all day, the sleeping web process is not
     assert_eq!(build(&f, &Answers::default(), None, None).day.processes_all_day, 1);
+    // of two web services the findings know the plan of one: both are counted and priced
+    let mut second = f.processes.iter().find(|p| p.kind == "web").unwrap().clone();
+    second.id = "web-2".into();
+    f.processes.push(second);
+    assert_eq!(today(&f), Some(700));
+    assert_eq!(build(&f, &Answers::default(), None, None).day.processes_all_day, 3);
 }
 
 /// Render's Hobby workspace includes 5 GB sent out a month, then bills $0.15 a GB.
@@ -739,4 +750,19 @@ fn render_bills_the_traffic_past_what_its_plan_includes() {
             .today
     };
     assert_eq!((today(5), today(100)), (Some(0), Some(1425)));
+}
+
+/// A cache no finding takes over moves to Memorystore and is priced: $0.051 a GiB-hour for 730 hours, not $0.00.
+#[test]
+fn a_redis_that_stays_is_priced_on_memorystore() {
+    let mut f = audit("node-railway");
+    f.patterns.clear();
+    let r = build(&f, &Answers::default(), None, None);
+    let line = r.cost.lines.iter().find(|l| l.part.kind == "cache").unwrap();
+    assert_eq!((line.cents, line.part.product.as_deref()), (3723, Some("memorystore")));
+    let infra = r.tasks.iter().find(|t| t.title.starts_with("Infrastructure")).unwrap();
+    assert!(
+        infra.title.contains("Memorystore") && infra.detail.contains("Direct VPC egress"),
+        "{infra:?}"
+    );
 }
